@@ -1,6 +1,8 @@
 [![npm version](https://img.shields.io/npm/v/openapi-zod-client.svg)](https://www.npmjs.com/package/openapi-zod-client)
 
-# openapi-zod-client is deprecated use [typed-openapi](https://github.com/astahmer/typed-openapi) instead
+# openapi-zod-client
+
+This project is deprecated. Use [typed-openapi](https://github.com/astahmer/typed-openapi) for new integrations.
 
 [![Screenshot 2022-11-12 at 18 52 25](https://user-images.githubusercontent.com/47224540/201487856-ffc4c862-6f31-4de1-8ef1-3981fabf3416.png)](https://openapi-zod-client.vercel.app/)
 
@@ -10,7 +12,7 @@ Generates a [zodios](https://github.com/ecyrbe/zodios) (_typescript http client 
 -   or used as a CLI _(generates a prettier .ts file with deduplicated variables when pointing to the same schema/$ref)_
 
 -   client typesafety and runtime validation using [zodios](https://github.com/ecyrbe/zodios)
--   tested (using [vitest](https://vitest.dev/)) against official [OpenAPI specs samples](https://github.com/OAI/OpenAPI-Specification/tree/main/schemas)
+-   The [test suite](./lib/tests) includes [OpenAPI samples](./samples).
 
 # Why this exists
 
@@ -102,7 +104,7 @@ Exemple: `--success-expr "status >= 200 && status < 300"`
 
 -   You can omit the `-o` (output path) argument if you want and it will default to the input path with a `.ts` extension: `pnpm openapi-zod-client ./input.yaml` will generate a `./input.yaml.ts` file
 -   Since internally we're using [swagger-parser](https://github.com/APIDevTools/swagger-parser), you should be able to use an URL as input like this:
-    `pnpx openapi-zod-client https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/examples/v3.0/petstore.yaml -o ./petstore.ts`
+    `pnpx openapi-zod-client https://raw.githubusercontent.com/astahmer/openapi-zod-client/8ba980d64a348b2b0ae7b78c59fbda58de9b6318/samples/v3.0/petstore.yaml -o ./petstore.ts`
 
 -   Also, multiple-files-documents ($ref pointing to another file) should work out-of-the-box as well, but if it doesn't, maybe [dereferencing](https://apitools.dev/swagger-parser/docs/swagger-parser.html#dereferenceapi-options-callback) your document before passing it to `openapi-zod-client` could help
 -   If you only need a few portions of your OpenAPI spec (i.e. only using a few endpoints from the [GitHub REST API OpenAPI Spec](https://github.com/OAI/OpenAPI-Specification)), consider using [openapi-endpoint-trimmer](https://github.com/aacitelli/openapi-endpoint-trimmer) to trim unneeded paths from your spec first. It supports prefix-based omitting of paths, helping significantly cut down on the length of your output types file, which generally improves editor speed and compilation times.
@@ -111,7 +113,7 @@ Exemple: `--success-expr "status >= 200 && status < 300"`
 
 -   You can check an example [input](./examples/petstore.yaml) (the petstore example when you open/reset [editor.swagger.io](https://editor.swagger.io/)) and [output](./examples/basic/petstore-client.ts)
 -   there's also [an example of a programmatic usage](./examples/basic/petstore-generator.ts)
--   or you can check the tests in the `src` folder which are mostly just inline snapshots of the outputs
+-   See the [test suite](./lib/tests) for more examples.
 
 # tl;dr
 
@@ -289,11 +291,6 @@ export function createApiClient(baseUrl: string) {
 }
 ```
 
-# TODO
-
--   handle OA `prefixItems` -> output `z.tuple`
--   rm unused (=never referenced) variables from output
-
 # Caveats
 
 NOT tested/expected to work with OpenAPI before v3, please migrate your specs to v3+ if you want to use this
@@ -312,6 +309,4 @@ You can do so by using the official Swagger Editor: https://editor.swagger.io/ u
 
 Assuming no issue were raised by the tests, you may use `pnpm dev` to watch for code changes during development.
 
-If you fix an edge case please make a dedicated minimal reproduction test in the [`tests`](./tests) folder so that it doesn't break in future versions
-
-Make sure to generate a [changeset](https://github.com/changesets/changesets/blob/main/docs/adding-a-changeset.md) before submitting your PR.
+Regression fixtures and tests for the existing generator are under [`lib/tests`](./lib/tests).
