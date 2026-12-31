@@ -2,7 +2,7 @@ import type { ReferenceObject, SchemaObject } from "openapi3-ts";
 import { t, ts } from "tanu";
 import type { TypeDefinition, TypeDefinitionObject } from "tanu/dist/type";
 
-import { isReferenceObject } from "./isReferenceObject";
+import { isNullableReference, isReferenceObject } from "./isReferenceObject";
 import type { DocumentResolver } from "./makeSchemaResolver";
 import type { TemplateContext } from "./template-context";
 import { wrapWithQuotesIfNeeded } from "./utils";
@@ -280,6 +280,10 @@ TsConversionArgs): ts.Node | TypeDefinitionObject | string => {
                         if (!ctx) throw new Error("Context is required for circular $ref (recursive schemas)");
                         // TODO Partial ?
                         propType = t.reference(propType);
+                    }
+
+                    if (isNullableReference(propSchema)) {
+                        propType = t.union([propType, t.reference("null")]);
                     }
 
                     const isRequired = Boolean(isPartial ? true : schema.required?.includes(prop));
