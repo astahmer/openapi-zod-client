@@ -3,7 +3,7 @@
 // to avoid the runtime dependency on `openapi3-ts`
 // which itself depends on `yaml` import (which use CJS `require` and thus can't be imported in a ESM module)
 
-import type { ReferenceObject } from "openapi3-ts";
+import type { ReferenceObject, SchemaObject } from "openapi3-ts";
 
 /**
  * A type guard to check if the given value is a `ReferenceObject`.
@@ -13,4 +13,9 @@ import type { ReferenceObject } from "openapi3-ts";
  */
 export function isReferenceObject(obj: any): obj is ReferenceObject {
     return obj != null && Object.prototype.hasOwnProperty.call(obj, "$ref");
+}
+
+// Some generators put nullable next to $ref to allow null only at this use site.
+export function isNullableReference(schema: SchemaObject | ReferenceObject): boolean {
+    return isReferenceObject(schema) && "nullable" in schema && schema.nullable === true;
 }

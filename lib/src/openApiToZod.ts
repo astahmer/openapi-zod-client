@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 import type { CodeMetaData, ConversionTypeContext } from "./CodeMeta";
 import { CodeMeta } from "./CodeMeta";
-import { isReferenceObject } from "./isReferenceObject";
+import { isNullableReference, isReferenceObject } from "./isReferenceObject";
 import type { TemplateContext } from "./template-context";
 import { escapeControlCharacters, isPrimitiveType, wrapWithQuotesIfNeeded } from "./utils";
 import { inferRequiredSchema } from "./inferRequiredOnly";
@@ -273,6 +273,10 @@ export function getZodSchema({ schema: $schema, ctx, meta: inheritedMeta, option
                     propActualSchema = ctx.resolver.getSchemaByRef(propSchema.$ref);
                     if (!propActualSchema) {
                         throw new Error(`Schema ${propSchema.$ref} not found`);
+                    }
+
+                    if (isNullableReference(propSchema)) {
+                        propActualSchema = { ...propActualSchema, nullable: true };
                     }
                 }
 
